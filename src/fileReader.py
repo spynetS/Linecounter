@@ -38,13 +38,14 @@ class File:
                 # this is not correct but better then 0 i guess
                 lines = f.read().split("\n")
 
-            for i in lines:
-                if i == "\n":
+            for line in lines:
+                line = line.lstrip()
+                if not line:
                     self.empty += 1
-                elif not self.is_comment(i):
-                    self.lines+=1
+                elif self.is_comment(line):
+                    self.comments += 1
                 else:
-                    self.comments+=1
+                    self.lines += 1
 
 
 class Reader:
