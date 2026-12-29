@@ -14,15 +14,10 @@ reader = Reader()
 total = 0
 extentions = {}
 files = []
-ignoreFiles=[]
 ignoreNames = []
 
 
 # create flags
-def setIgnoreFiles(args):
-    global ignoreFiles
-    ignoreFiles=args
-
 def l():
     for file in files: reader.printFile(file)
 
@@ -93,10 +88,10 @@ options = FlagManager([
     Flag(shortFlag="-a",description="sets extentions to all", onCall = lambda args: reader.extentions.append("*")),
     Flag(shortFlag="-id",description="sets folders to the ignored ones", onCall = lambda args: setPath(reader.ignoredFolders,args)),
     Flag(shortFlag="-in",description="sets names to the ignore", onCall = reader.setIgnoreNames),
-    Flag(shortFlag="-if",description="sets files to the ignored ones", onCall = setIgnoreFiles),
+    Flag(shortFlag="-if",description="ignore one or more file paths (absolute or relative to the working directory)", onCall = reader.setIgnoreFiles),
     Flag("-ex",description="sets the extentions to be counted", onCall = lambda args:setList(reader.extentions, args)),
     Flag("-iex",description="sets the extentions to not be counted", onCall = lambda args: setList(reader.ignoredExtentions,args)),
-    Flag("-p",description="sets starting paths", onCall = lambda args:setPath(reader.paths, args)),
+    Flag("-p",description="sets starting paths", onCall = lambda args:setList(reader.paths, args)),
 ])
 options.description = "Linecounter (lctr) is a simple linecounter program to count source code lines\n Usage: lctr [options] [path]"
 
@@ -110,10 +105,8 @@ if options.check() <= 0 and len(sys.argv) > 1 :
 ## its here we do the counting
 if "-h" not in sys.argv and "--help" not in sys.argv:
     for file in reader.readFolders():
-        if file.path not in ignoreFiles:
-            files.append(file)
-
-            total += file.lines+file.comments+file.empty
+        files.append(file)
+        total += file.lines+file.comments+file.empty
 
     files.sort()
 
