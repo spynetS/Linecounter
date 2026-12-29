@@ -47,17 +47,28 @@ class File:
                     self.comments+=1
 
 
+def _file_key(path):
+    return os.path.normcase(os.path.abspath(path))
+
+
 class Reader:
 
     def __init__(self):
         self.longestPath = 0;
         self.longestEx = 0;
         self.paths = ["./"]
-        self.ignoredFiles = ["build.sh"]
+        self.ignoredFiles = set()
         self.ignoredFolders = ["node_modules",".venv"]
         self.extentions = ["py", "sh", "java", "c", "cpp", "h", "html", "js","css","ts","bash", "cs", "c3","md","org","bat", "odin", "lua"]
         self.ignoredExtentions = []
         self.ignoreNames = ["node_modules"]
+
+    def setIgnoreFiles(self, paths):
+        # FlagManager reuses its argument list for subsequent options.
+        self.ignoredFiles.update(_file_key(path) for path in paths)
+
+    def ignoreFile(self, path):
+        return bool(self.ignoredFiles) and _file_key(path) in self.ignoredFiles
 
     def setIgnoreNames(self,names):
         print(names)
@@ -76,8 +87,8 @@ class Reader:
         files = []
         for path in self.paths:
             if os.path.isfile(path):
-                file = File(path)
-                files.append(file)
+                if not self.ignoreFile(path):
+                    files.append(File(path))
             elif self.ignorePath(path):
                 continue
             else:
@@ -93,10 +104,9 @@ class Reader:
 
                 ignore_extention = extention in self.ignoredExtentions
                 extention_exists = (extention in self.extentions or "*" in self.extentions)
-                ignore_file = path+filename not in self.ignoredFiles
-
                 # check if we should read this file
-                if os.path.isfile(path+filename) and not ignore_extention and extention_exists and ignore_file:
+                if (os.path.isfile(path+filename) and not ignore_extention
+                        and extention_exists and not self.ignoreFile(path+filename)):
 
                     if len(path+filename) > self.longestPath: self.longestPath = len(path+filename)
                     if len(extention) > self.longestEx: self.longestEx = len(extention)
