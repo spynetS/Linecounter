@@ -50,6 +50,11 @@ lctr -
 ```
 
 ## Examples
+
+Count Python lines in one directory with `lctr -ex py -t src`. If the path
+directly follows a list of option values, separate it with `--`, as in
+`lctr -t -ex py js -- src`. Use `-p` for multiple starting directories.
+
 <a href="https://github.com/spynetS/Linecounter/blob/main/images">
     <img src="images/all counters.png" alt="Logo" width="1000">
     <img src="images/show4.png" alt="Logo"        width="1000">
