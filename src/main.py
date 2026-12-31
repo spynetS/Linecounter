@@ -100,12 +100,23 @@ options = FlagManager([
 ])
 options.description = "Linecounter (lctr) is a simple linecounter program to count source code lines\n Usage: lctr [options] [path]"
 
-## sets the path to the last argument of it is not a flag
-if options.check() <= 0 and len(sys.argv) > 1 :
-    p = sys.argv[len(sys.argv)-1]
-    if(p[0] != "-") :
-        reader.paths.clear()
-        reader.paths.append(p)
+options.check()
+
+
+commands = FlagManager([
+    Flag(shortFlag="-l",description="lists all files and their line counts ", onCall = lambda args: l()),
+    Flag(shortFlag="-lf",description="lists all files and their line counts format", onCall = lambda args: lf()),
+    Flag(shortFlag="-t",description="outputs total of lines counted", onCall = lambda args:print("total:",total)),
+    Flag(shortFlag="-g", description="outputs total of lines grouped by extention format", onCall = lambda args: g()),
+    Flag(shortFlag="-gf",description="outputs total of lines grouped by extention format format", onCall = lambda args: gf()),
+])
+
+# A trailing value can also belong to a list option such as -ex or -if.
+# Commands and -a take no values, and -- explicitly ends an option list.
+if len(sys.argv) > 1 and "-p" not in sys.argv and not sys.argv[-1].startswith("-"):
+    previous = sys.argv[-2]
+    if len(sys.argv) == 2 or commands.isFlag(previous) or previous in ("-a", "--"):
+        reader.paths = [sys.argv[-1]]
 
 ## its here we do the counting
 if "-h" not in sys.argv and "--help" not in sys.argv:
@@ -117,14 +128,6 @@ if "-h" not in sys.argv and "--help" not in sys.argv:
 
     files.sort()
 
-
-commands = FlagManager([
-    Flag(shortFlag="-l",description="lists all files and their line counts ", onCall = lambda args: l()),
-    Flag(shortFlag="-lf",description="lists all files and their line counts format", onCall = lambda args: lf()),
-    Flag(shortFlag="-t",description="outputs total of lines counted", onCall = lambda args:print("total:",total)),
-    Flag(shortFlag="-g", description="outputs total of lines grouped by extention format", onCall = lambda args: g()),
-    Flag(shortFlag="-gf",description="outputs total of lines grouped by extention format format", onCall = lambda args: gf()),
-])
 
 if commands.check() <= 0 :
     gf()
